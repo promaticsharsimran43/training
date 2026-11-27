@@ -1,0 +1,320 @@
+# Daily Learning Report – Day 2
+**Date:** 27 November 2026  
+**Environment:** Linux, Node.js, Express.js, PostgreSQL, psql CLI, pgAdmin 4
+
+## 1. Overview
+
+Today, I focused on backend development using Node.js and database management using PostgreSQL. The learning was divided into two major areas:
+
+
+
+I explored Node.js fundamentals, Express.js, APIs, REST architecture, HTTP/HTTPS, API keys, OAuth, npm, environment variables, file handling, JSON operations, PostgreSQL architecture, database creation, user management, SQL queries, constraints, and permissions.
+
+# 2. Node.js and Backend Development (60%)
+
+## A. Node.js Fundamentals and Modules
+
+- Learned about Node.js and its role in backend development.
+- Explored ES modules and their configuration.
+- Understood the difference between CommonJS and ES modules.
+- Learned how `"type": "module"` in `package.json` enables ES module syntax.
+
+## B. APIs and REST API Architecture
+
+- Learned what APIs (Application Programming Interfaces) are.
+- Understood how APIs enable communication between frontend and backend applications.
+- Explored REST API architecture and how clients communicate with servers.
+- Learned about API endpoints, requests, responses, and resources.
+- Understood the general REST API workflow:
+  1. Client sends a request to the server.
+  2. Server authenticates the client and checks permissions.
+  3. Server processes the request.
+  4. Server returns a response containing the requested information and success status.
+
+### HTTP Methods
+
+
+## C. HTTP and HTTPS
+
+- Understood HTTPS (Hypertext Transfer Protocol Secure).
+- Learned about request headers, response bodies, and status codes.
+
+## D. API Keys and OAuth
+
+**API Keys**
+
+- Learned what API keys are and how they identify applications.
+- Understood how applications use API keys to access third-party services.
+- Explored how servers validate API keys.
+
+Example:
+
+```http
+x-api-key: abc123xyz
+```
+
+**OAuth**
+
+- Learned about OAuth and its purpose in authorization.
+- Understood how applications can access another service without directly sharing the user's password.
+- Explored the "Continue with Google" authentication example.
+- Learned how users approve permissions and applications receive authorization tokens or grants.
+- Understood that OAuth allows applications to access only the information permitted by the user.
+
+## E. Express.js and Routing
+
+- Learned how Express.js simplifies backend development with Node.js.
+- Practised creating a server using Express.js.
+- Explored route creation using `app.get()`.
+- Learned how to handle dynamic route parameters using `req.params`.
+- Understood how to send responses using `res.send()` and `res.json()`.
+- Practised retrieving specific records from JSON data using JavaScript array methods such as `find()`.
+
+**Practical example:**
+
+```javascript
+app.get("/api/tasks/:id1/:id2", (req, res) => {
+    const id1 = Number(req.params.id1);
+    const id2 = Number(req.params.id2);
+
+    const task = Tasks.find(
+        (t) => t.id === id1 || t.id === id2
+    );
+
+    res.json(task);
+});
+```
+
+This helped me understand how dynamic route parameters can be received and used to retrieve records through API endpoints.
+
+## F. npm and Package Management
+
+- Learned about npm (Node Package Manager).
+- Understood how npm manages project dependencies.
+- Explored `package.json` and its importance in Node.js projects.
+- Learned how to initialize projects using `npm init` and `npm init -y`.
+- Practised installing and uninstalling packages.
+- Understood dependencies and development dependencies.
+- Explored npm scripts and project configuration.
+- Learned about Nodemon and its use during development.
+
+### Important npm Commands
+
+|
+
+## G. Environment Variables and dotenv
+
+- Learned what environment variables are and why they are used.
+- Explored the `.env` file.
+- Learned how dotenv loads environment variables into Node.js applications.
+- Understood how configuration values can be separated from application code.
+- Explored accessing environment variables using `process.env`.
+- Learned why sensitive information such as passwords and API keys should not be hardcoded.
+
+## H. File System and JSON Handling
+
+- Explored Node.js File System (`fs`) module.
+- Practised reading files using `readFileSync()`.
+- Practised parsing JSON data using `JSON.parse()`.
+- Learned how to retrieve and display records from JSON files.
+
+**Practical example:**
+
+```javascript
+function readTasks() {
+    const data = readFileSync(filePath, "utf-8");
+    const parsedData = JSON.parse(data);
+    return parsedData;
+}
+
+const Tasks = readTasks();
+
+for (const task of Tasks) {
+    console.log(`${task.id} ${task.name}`);
+}
+```
+
+## I. ES Modules and File Path Management
+
+- Explored how ES modules differ from CommonJS.
+- Encountered the `__dirname is not defined in ES module scope` error.
+- Understood that `__dirname` is not directly available in ES module projects.
+- Explored using `import.meta.url`, `fileURLToPath()`, and `path.dirname()` for file path management.
+- Also explored `import.meta.dirname` as an alternative.
+- Learned how to construct file paths using `path.join()`.
+
+## J. Practical Backend Development
+
+Worked on a Node.js project and practised:
+
+1. Running applications using `node index.js`.
+2. Creating API routes using Express.js.
+3. Handling dynamic route parameters.
+4. Retrieving records from JSON data.
+5. Reading JSON files using `readFileSync()`.
+6. Managing file paths using the `path` module.
+7. Exploring npm packages and `package.json`.
+8. Working with environment variables and dotenv.
+9. Configuring ES modules.
+
+# 3. PostgreSQL, psql CLI and pgAdmin 4 (40%)
+
+## A. PostgreSQL Fundamentals and Architecture
+
+- Learned PostgreSQL database management fundamentals.
+- Explored PostgreSQL server and postmaster.
+- Understood database clusters.
+- Studied the database, schema, and table hierarchy.
+- Learned about roles, users, WAL (Write-Ahead Logging), and shared buffers.
+- Explored `postgresql.conf` and `pg_hba.conf`.
+
+## B. Password Configuration and User Management
+
+- Learned how to set and change PostgreSQL passwords using `ALTER USER` and `\password`.
+- Practised creating users using `CREATE USER`.
+- Understood the difference between Linux system passwords and PostgreSQL passwords.
+- Learned how to work with PostgreSQL roles and authentication.
+- Explored creating separate server connections and users.
+
+## C. PostgreSQL CLI and GUI Tools
+
+**CLI tools:**
+
+- `psql` – Interactive PostgreSQL terminal.
+- `createdb` – Creates databases.
+- `pg_dump` – Creates backups.
+- `pg_restore` – Restores backups.
+- `pg_ctl` – Controls the PostgreSQL server.
+- `initdb` – Initializes a database cluster.
+
+**GUI tools:**
+
+- pgAdmin 4
+
+Practised connecting to PostgreSQL, executing SQL statements, registering servers, and managing databases.
+
+## D. Database and Table Creation
+
+- Connected to PostgreSQL using the psql CLI.
+- Worked with the `training_db` database.
+- Learned to list tables using `\dt`,JOINS,RETRIEVEING DATA,.
+- Learned to inspect table structures using `\d students`.
+- Practised executing SQL statements and correcting syntax errors.
+
+## E. Constraints and SQL Operations
+
+Practised creating an `EMPLOYEES` table with different constraints:
+
+```
+
+Learned about:
+
+- SERIAL
+- PRIMARY KEY
+- NOT NULL
+- CHECK
+- DEFAULT CURRENT_DATE
+- DELETE ON CASCADE
+
+Also explored `ALTER TABLE` for modifying constraints and reviewed SQL operations such as CRUD.
+
+## F. Roles and Permissions
+
+- Learned how to create and manage PostgreSQL users.
+- Understood database-level, schema-level, and table-level permissions.
+- Explored the `GRANT` command.
+- Practised permissions such as SELECT, INSERT, UPDATE, DELETE, and USAGE.
+- Investigated the `permission denied for table students1` error.
+- Learned that database access does not automatically provide access to every table.
+- Explored granting privileges to the `trainee` user through an appropriate administrator or table-owner connection.
+
+## G. Foreign Keys and ON DELETE CASCADE
+
+- Learned about foreign key relationships between parent and child tables.
+- Understood the purpose of `ON DELETE CASCADE`.
+- Learned that deleting a parent record automatically deletes related child records when this constraint is configured.
+- Understood how cascading deletes help maintain data consistency and prevent orphan records.
+
+## H. pgAdmin 4 Practice
+
+- Explored registering PostgreSQL servers.
+- Learned how to connect using different PostgreSQL usernames.
+- Practised opening Query Tool.
+- Explored database and table management.
+- Learned how to register a separate administrator connection using the `postgres` account.
+- Practised working with the `training_db` database and `trainee` user.
+
+# 4. Issues Faced and Troubleshooting
+
+During today's practice, I encountered several issues in Node.js and PostgreSQL. I investigated their causes and learned how to correct or troubleshoot them.
+
+| No. | Technology | Issue Faced | Cause / Resolution |
+|---|---|---|---|
+| 1 | Node.js | `__dirname is not defined in ES module scope` | ES modules do not provide `__dirname` automatically. Explored `import.meta.url`, `fileURLToPath()`, `path.dirname()`, and `import.meta.dirname`. |
+| 2 | Node.js / dotenv | `injected env (0) from .env` | dotenv found the `.env` file but loaded zero variables. Understood that `process.env.PORT` could therefore be undefined and that the file contents and configuration needed checking. |
+| 3 | Node.js | Difficulty handling JSON file paths | Explored `path.join()` and alternative ways to obtain the current directory in ES modules. |
+| 4 | PostgreSQL | `sudo -u postgres psql` requested a password | Understood that sudo asks for the Linux account password, not the PostgreSQL password. |
+| 5 | psql | PostgreSQL remained at the `training_db(#` prompt | A closing parenthesis was missing. Learned to reset the query buffer using `\r` and execute the complete statement again. |
+| 6 | PostgreSQL | Syntax error near `city` | Column definitions were entered outside the CREATE TABLE statement. Re-entered the complete query. |
+| 7 | PostgreSQL | `\dt` returned "Did not find any relations" | Previous CREATE TABLE attempts had failed, so the table did not exist. |
+| 8 | PostgreSQL | Syntax error near `city VARCHAR(50).` | Used a period instead of a comma between column definitions. Corrected the punctuation. |
+| 9 | PostgreSQL | `permission denied for table students1` | The `trainee` user did not have sufficient table privileges. Explored granting permissions through an administrator or table-owner connection. |
+| 10 | pgAdmin 4 | Difficulty accessing PostgreSQL using the `postgres` login | Explored registering a separate server connection using the appropriate username and password. |
+| 11 | PostgreSQL | Incorrect CHECK constraint condition | Accidentally used the wrong age condition. Learned to remove the existing constraint using `ALTER TABLE ... DROP CONSTRAINT` and add the corrected condition. |
+| 12 | PostgreSQL | Syntax error near `AGE` | Forgot the comma after `SALARY INT` while creating the EMPLOYEES table. Added the missing comma. |
+
+
+
+# 5. Important Commands and Functions Learned
+
+### Node.js
+
+| Command / Function | Purpose |
+|---|---|
+| `node index.js` | Runs a Node.js application |
+| `npm init -y` | Initializes a Node.js project |
+| `npm install express` | Installs Express.js |
+| `npm install dotenv` | Installs dotenv |
+| `process.env` | Accesses environment variables |
+| `readFileSync()` | Reads a file synchronously |
+| `JSON.parse()` | Converts JSON text into a JavaScript value |
+| `path.join()` | Joins file path segments |
+| `app.get()` | Defines a GET route |
+| `req.params` | Accesses route parameters |
+| `res.json()` | Sends a JSON response |
+
+### PostgreSQL
+
+| Command | Purpose |
+|---|---|
+| `CREATE DATABASE` | Creates a database |
+| `CREATE USER` | Creates a database user |
+| `ALTER USER` | Modifies user properties |
+| `\password` | Changes a password in psql |
+| `\l` | Lists databases |
+| `\c training_db` | Connects to a database |
+| `\dt` | Lists tables |
+| `\d students` | Displays table structure |
+| `\du` | Lists roles and users |
+| `\r` | Clears the current query buffer |
+| `\e` | Opens the query editor |
+| `\i filename.sql` | Executes an SQL file |
+| `GRANT` | Grants permissions |
+| `ALTER TABLE` | Modifies an existing table |
+
+# 6. Key Learnings
+
+- Understood Node.js fundamentals and backend development.
+- Learned API communication and REST architecture.
+- Explored HTTP/HTTPS protocols and client-server communication.
+- Understood API keys and OAuth authorization.
+- Practised Express.js routing and dynamic route parameters.
+- Learned npm, package management, and project configuration.
+- Explored environment variable management using dotenv.
+- Practised JSON file handling and ES module file paths.
+- Understood PostgreSQL architecture and authentication.
+- Practised database and table creation.
+- Learned PostgreSQL roles, users, and permissions.
+- Understood SQL constraints, foreign keys, and ON DELETE CASCADE.
+- Improved debugging and SQL troubleshooting skills.
+

@@ -1,0 +1,127 @@
+#http
+
+1. You ask for something: You type a website address or click a link. Your browser sends an HTTP Request (like saying, "Please bring me the homepage").
+2. The server replies: The website's computer finds the page and sends back an HTTP Response (like the waiter bringing your food). Your screen then shows the webpage.
+
+Common Actions (HTTP Methods)
+
+When your browser talks to a server, it usually asks to do one of four main things:
+• GET: "Show me this page or photo."
+• POST: "Here is some new information" (like when you submit a login form or post a comment).
+• PUT: "Update my old information" (like changing your profile picture).
+• DELETE: "Remove this item" (like deleting a post).
+
+----------------------------------------------------------------------------------------------
+#rest 
+
+How do RESTful APIs work?
+The basic function of a RESTful API is the same as browsing the internet. The client contacts the server by using the API when it requires a resource. API developers explain how the client should use the REST API in the server application API documentation. These are the general steps for any REST API call:
+
+The client sends a request to the server. The client follows the API documentation to format the request in a way that the server understands.
+The server authenticates the client and confirms that the client has the right to make that request.
+The server receives the request and processes it internally.
+The server returns a response to the client. The response contains information that tells the client whether the request was successful. The response also includes any information that the client requested.
+The REST API request and response details vary slightly depending on how the API developers design the API.
+----------------------------------------------------------------------------------
+C. API Keys
+An API key is like a unique identification code given to an application.
+
+Example:
+x-api-key: abc123xyz
+
+
+The server checks whether the key is valid.
+
+For example, when an application uses a third-party weather API, it may need an API key.
+
+API keys identify applications or clients, but by themselves they are not necessarily proof of an individual user's identity.
+D. OAuth
+OAuth is a way to give an application limited access to another service without sharing your password with that application.
+
+Example:
+
+Imagine you open a new application and click:
+Example login screen
+
+Welcome!
+Continue to access your account.
+Continue with Google
+
+
+
+
+You click Continue with Google.
+- Google verifies your identity.
+- You approve the requested permissions.
+- Google provides the application with an authorization grant/token.
+- The application can access only the information you permitted.
+That's the basic idea behind OAuth.
+------------------------------------------------------------------------------------------------------------
+#Important npm commands
+These are the commands you should practice today.
+Command	Purpose
+npm init	Creates a package.json through prompts
+npm init -y	Creates package.json with defaults
+npm install express	Installs Express
+npm install	Installs project dependencies
+npm uninstall express	Removes Express
+npm install -D nodemon	Installs Nodemon as a dev dependency
+npm list	Displays installed packages
+npm -v	Shows npm version
+
+
+npm run dev
+npm start
+--------------------------------------------------------------------------------------------------
+* error 1
+const __filename = fileURLToPath(import.meta.url);
+
+// Get the current folder location
+const __dirname = path.dirname(__filename);
+
+const filePath = path.join(__dirname,"data","employees.json");
+
+
+result : import path from "path";
+
+const filePath = path.join(import.meta.dirname, "data", "employees.json");
+-------------------------------------------------------------------------------------------------
+
+const __filename = fileURLToPath(import.meta.url);
+
+// Get the current folder location
+const __dirname = path.dirname(__filename);
+
+const filePath = path.join(__dirname,"data","employees.json");
+function readTasks(){
+    const data = readFileSync(filePath,"utf-8")
+    const parsedData = JSON.parse(data);
+    return parsedData;
+}
+const Tasks = readTasks();
+for (const task of Tasks){
+    console.log(`${task.id} ${task.name} `)
+}
+--------------------------------------------------------------------------------------------
+*error2 : injected env (0) from .env means dotenv found your .env file, but loaded 0 variables from it—which is why process.env.PORT is undefined.
+
+--------------------------------------------------------------------------------------
+Psotgre sql 
+we can create new server  and user
+-------------------------------------------------
+*ERROR I ACCIDENTLY PUT WRONG CONDITION 
+ALTER TABLE students
+DROP CONSTRAINT check_age;
+ALTER TABLE students
+ADD CONSTRAINT check_age
+CHECK (age >= 21);
+-----------------------------------
+*ERROR AND /R TO QUERY BUFFER RESET
+=-------------------------------------------------------------------------------------------
+#**ON DELETE CASCADE** is a foreign key action in PostgreSQL that automatically deletes all 
+related records from a child table when a record in the parent table is deleted. It is used 
+to maintain data consistency and prevent unwanted orphan records. For example, suppose we 
+have a `students` table and an `enrollments` table where `student_id` is a foreign key 
+referencing `students(id)` with `ON DELETE CASCADE`. If we execute `DELETE FROM students 
+WHERE id = 1;`, PostgreSQL will automatically delete student 1 and all their related 
+enrollment records from the `enrollments` table without requiring us to delete them manually.

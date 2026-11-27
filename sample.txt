@@ -1,0 +1,124 @@
+
+require("dotenv").config();
+
+const express = require("express");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware: allows server to read JSON request bodies
+app.use(express.json());
+
+// Temporary task data
+let tasks = [
+    { id: 1, title: "Learn HTTP", completed: true },
+    { id: 2, title: "Learn npm", completed: false },
+    { id: 3, title: "Practice PostgreSQL", completed: false }
+];
+
+// ROUTE 1: Home route
+app.get("/", (req, res) => {
+    res.status(200).json({
+        message: "Welcome to Task Management API"
+    });
+});
+
+// ROUTE 2: Get all tasks
+app.get("/api/tasks", (req, res) => {
+    res.status(200).json(tasks);
+});
+
+// ROUTE 3: Get a task by ID
+app.get("/api/tasks/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    const task = tasks.find(t => t.id === id);
+
+    if (!task) {
+        return res.status(404).json({
+            message: "Task not found"
+        });
+    }
+
+    res.status(200).json(task);
+});
+
+// ROUTE 4: Create a new task
+app.post("/api/tasks", (req, res) => {
+    const { title } = req.body;
+
+    if (!title || typeof title !== "string" || !title.trim()) {
+        return res.status(400).json({
+            message: "A valid task title is required"
+        });
+    }
+
+    const newTask = {
+        id: tasks.length
+            ? Math.max(...tasks.map(t => t.id)) + 1
+            : 1,
+        title: title.trim(),
+        completed: false
+    };
+
+    tasks.push(newTask);
+
+    res.status(201).json({
+        message: "Task created successfully",
+        task: newTask
+    });
+});
+
+// ROUTE 5: Update a task
+app.put("/api/tasks/:id", (req, res) => {
+    const id = Number(req.params.id);
+    const { title, completed } = req.body;
+
+    const task = tasks.find(t => t.id === id);
+
+    if (!task) {
+        return res.status(404).json({
+            message: "Task not found"
+        });
+    }
+
+    if (
+        typeof title !== "string" ||
+        !title.trim() ||
+        typeof completed !== "boolean"
+    ) {
+        return res.status(400).json({
+            message: "Valid title and completed fields are required"
+        });
+    }
+
+    task.title = title.trim();
+    task.completed = completed;
+
+    res.status(200).json({
+        message: "Task updated successfully",
+        task: task
+    });
+});
+
+// ROUTE 6: Delete a task
+app.delete("/api/tasks/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    const taskExists = tasks.some(t => t.id === id);
+
+    if (!taskExists) {
+        return res.status(404).json({
+            message: "Task not found"
+        });
+    }
+
+    tasks = tasks.filter(t => t.id !== id);
+
+    res.status(204).send();
+});
+
+// Start the server
+app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+});
