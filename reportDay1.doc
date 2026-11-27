@@ -1,0 +1,74 @@
+ Report — Day 1
+ by Harsimran
+ Mern-developer Intern
+Date: November 26, 2026  
+Project: TaskFlow — Multi-User Team Task & Audit Management Platform  
+Module: Day 1 — Foundations (Node.js Runtime, TypeScript & CLI Tooling)  
+
+---
+
+1. Executive Summary
+On Day 1, I established the architectural roadmap for the 14-day **TaskFlow** full-stack application, configured a local Node.js and TypeScript development environment, and built an interactive, persistent Command-Line Interface (CLI) task manager (`cli.ts`) backed by asynchronous JSON file storage (`tasks.json`). Throughout development, I resolved environment setup issues, strict TypeScript type-checking errors, and runtime CLI argument parsing bugs.
+ 2. Work Completed & Deliverables
+
+   A. installing neccessaru tools
+
+   B. Local Development Environment Setup
+* Initialized the `day-01-cli` project directory with `npm init -y`.
+* Installed Node.js LTS and configured TypeScript development dependencies (`typescript`, `tsx`, `@types/node`).
+* Configured `tsconfig.json` with `"module": "NodeNext"`, `"moduleResolution": "NodeNext"`, `"types": ["node"]`, and `"strict": true` to support modern Node.js ESM imports (`node:fs/promises`) and strict type safety.
+
+   C. TaskFlow CLI Application (`day-01-cli/cli.ts`)
+Data Modeling:** Defined union types (`Status = "TODO" | "DONE"`, `Priority = "high" | "medium" | "low"`, `Dept = "Tech" | "HR" | "Sales"`) and a `Tasks` interface (`emp_id`, `name`, `dept`, `title`, `taskStatus`, `taskPriority`).
+Asynchronous Persistence Layer:**
+  `loadTasks()`: Asynchronously reads `./tasks.json` via `readFile` (`node:fs/promises`), parses JSON into `Tasks[]`, and safely falls back to an empty array `[]` if the file is missing or empty.
+   `saveTasks()`: Serializes task arrays with 2-space formatting (`JSON.stringify(task, null, 2)`) and persists changes asynchronously using `writeFile`.
+CRUD Command Implementations:**
+   `addTasks()`: Auto-increments `emp_id`, assigns default `'TODO'` status and `'medium'` priority, appends new tasks, and saves to disk.
+  `listTasks()`: Reads all tasks, checks for empty states, destructures task properties, and formats readable console output.
+   `completeTasks()`: Locates a task by `emp_id` using `.find()`, updates `taskStatus` to `'DONE'`, and persists updates.
+   `delTasks()`: Filters out a target `emp_id` using `.filter()`, validates whether an ID existed before saving, and confirms deletion.
+CLI Command Router (`main()`):** Used array destructuring on `process.argv` (`const [, , command, args1, args2, args3, args4] = process.argv`) and a `switch` statement to route `add`, `list`, `done`, and `del` terminal commands.
+
+---
+
+ 3. Technical Issues Faced & Resolutions
+
+    Issue 1: Node.js Module & Global `process` Resolution Errors
+Symptom:TypeScript flagged `"node:fs/promises"` (`Cannot find module 'node:fs/promises'`) and `process.argv` (`Cannot find name 'process'`).
+Root Cause: Node.js LTS needed to be properly installed/linked in PATH, `@types/node` needed to be installed in the local project directory, and `tsconfig.json` required explicit `"types": ["node"]` resolution.
+Resolution: Downloaded and installed Node.js LTS, ran `npm install -D @types/node` inside `day-01-cli`, updated `tsconfig.json`, and restarted the VS Code TypeScript Server.
+
+    Issue 2: Strict Null Check Error (`Object is possibly 'undefined'`) on `emp_id`
+Symptom:** Accessing `tasks[tasks.length - 1].emp_id + 1` triggered a TypeScript compiler warning (`ts(2532)`).
+Root Cause:Under strict TypeScript rules, indexing an array (`tasks[tasks.length - 1]`) can evaluate to `undefined`, making direct property access unsafe.
+Resolution:Extracted the last element into a constant (`const lastTask = tasks[tasks.length - 1]`) and used a safe conditional check (`lastTask ? lastTask.emp_id + 1 : 1`).
+
+    Issue 3: Interface Alignment, Syntax & Casing Errors
+Symptom: Compilation failed across `addTasks`, `completeTasks`, and `main`.
+Root Cause:
+  1. Missing `if` keyword before `(!completed)` in `completeTasks`.
+  2. Unquoted `TODO` identifier instead of string literal `"TODO"`.
+  3. Missing `title` property when constructing `newTask` against the `Tasks` interface.
+  4. Typo in `args4?.tolowerCase()` (lowercase `l`) causing VS Code to generate unimplemented stub functions.
+Resolution: Added the missing `if` keyword, quoted `"TODO"`, added `title` to `newTask`, corrected method casing to `.toLowerCase()`, and removed the unused stub functions.
+
+    Issue 4: Runtime CLI Argument Indexing & Control Flow Bugs
+Symptom: `del` and `done` commands failed to find IDs, `list` didn't display the empty-state message, and running `cli.ts` produced no output.
+Root Cause:
+  1. `del` and `done` read `args5` instead of `args1` (where the first CLI argument after the command is placed).
+  2. `if (!tasks)` evaluated truthy on an empty array `[]`.
+  3. `delTasks` lacked an early `return;` when an ID wasn't found, printing `"successfully deleted"` anyway.
+  4. `main()` was defined but never invoked at the end of the script.
+Resolution: Mapped `args1` for `del` and `done`, updated the empty check to `tasks.length === 0`, added `return;` on missing IDs, and added `main();` at the bottom of `cli.ts`.
+
+---
+
+  4. Key Learnings
+ Non-Blocking I/O:** Using `node:fs/promises` with `async/await` prevents blocking the single-threaded Node.js event loop during file reads and writes.
+Compile-Time Safety:** TypeScript interfaces and union types catch missing properties and invalid enum values before code executes.
+CLI Mechanics:** Understanding how Node populates `process.argv` (indices `0` and `1` for Node/script paths, index `2+` for user arguments) enables building clean terminal utilities.
+
+---
+
+ 

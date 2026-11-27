@@ -1,0 +1,311 @@
+# TaskFlow: 14-Day Chronological Full-Stack Blueprint
+**Build One Production Project Step-by-Step in Exact Curriculum Order**
+
+---
+
+## Project Overview
+**TaskFlow** is a multi-user Team Task & Audit Management application that grows with you day by day:
+* **Day 1:** Standalone TypeScript CLI script (`day-01-cli/`)
+* **Day 2:** Raw PostgreSQL database design & queries (`day-02-sql/`)
+* **Days 3–9:** Production NestJS API with PostgreSQL, MongoDB, Auth, Tests & Docker (`backend/`)
+* **Days 10–12:** React + Vite Single Page Application (`frontend-react/`)
+* **Days 13–14:** Next.js App Router Production Application (`frontend-nextjs/`)
+
+---
+
+# PHASE 1: BACKEND ENGINEERING (DAYS 1–9)
+
+## Day 1: Foundations (Git, Setup, TypeScript & Node.js Runtime)
+* **Topics Covered:** Git/GitHub workflow, VS Code & Postman setup, modern JS/TypeScript (types, interfaces, `async/await`, destructuring, ES modules), Node.js runtime & event loop.
+* **Hands-on Goal:** Build a small TypeScript CLI script that reads a file and processes data.
+
+### How to Integrate into TaskFlow
+1. **Repository & Tooling Setup:**
+   * Create a root folder `taskflow/` and initialize Git (`git init`).
+   * Add a `.gitignore` excluding `node_modules/`, `dist/`, and `.env`.
+   * Create a feature branch: `git checkout -b feat/day-01-cli`.
+2. **Understand the Concepts:**
+   * **Node.js Event Loop:** Node runs JavaScript on a single thread and delegates file/network I/O to background system threads. Always use `fs/promises` (`await readFile(...)`) rather than synchronous `readFileSync(...)` so you never block the event loop.
+   * **TypeScript Interfaces & Types:** Define strict contracts for your task data before writing logic.
+3. **Build the CLI (`day-01-cli/`):**
+   * Initialize the folder: `mkdir day-01-cli && cd day-01-cli && npm init -y`
+   * Install dev dependencies: `npm i -D typescript tsx @types/node` and run `npx tsc --init`.
+   * Create `tasks.json` with 10 sample tasks containing `id`, `title`, `status` (`"TODO" | "IN_PROGRESS" | "DONE"`), `priority` (`"LOW" | "MEDIUM" | "HIGH"`), and `estimatedHours`.
+   * Create `index.ts` that:
+     * Reads `tasks.json` asynchronously using `fs/promises`.
+     * Uses **destructuring** (`const { status, priority, estimatedHours } = task`) and `.filter()` / `.reduce()` to calculate pending tasks and average hours per priority.
+     * Prints a clean summary report in the terminal.
+   * Run with `npx tsx index.ts`, then commit and push to GitHub.
+
+---
+
+## Day 2: Node, REST Principles & SQL Basics
+* **Topics Covered:** HTTP & REST principles, status codes, `npm`, environment variables, PostgreSQL install, `psql` or pgAdmin, SQL basics (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `WHERE`, `ORDER BY`).
+* **Hands-on Goal:** Design a `users`/`tasks` schema and write 20 practice queries.
+
+### How to Integrate into TaskFlow
+1. **Understand the Concepts:**
+   * **REST & Status Codes:** Map business actions to HTTP verbs (`GET` -> `200`, `POST` -> `201`, invalid input -> `400`, missing auth -> `401`, missing record -> `404`).
+   * **Relational Design:** Store `users` and `tasks` in separate tables linked by a foreign key (`user_id`) so user details are never duplicated across tasks.
+2. **Create the Database (`day-02-sql/`):**
+   * Install PostgreSQL locally and create a database named `taskflow_dev` via `psql` or pgAdmin.
+   * Create `day-02-sql/schema.sql`:
+     ```sql
+     CREATE TABLE users (
+       id SERIAL PRIMARY KEY,
+       full_name VARCHAR(100) NOT NULL,
+       email VARCHAR(255) UNIQUE NOT NULL,
+       role VARCHAR(20) DEFAULT 'USER',
+       created_at TIMESTAMP DEFAULT NOW()
+     );
+
+     CREATE TABLE tasks (
+       id SERIAL PRIMARY KEY,
+       title VARCHAR(150) NOT NULL,
+       description TEXT,
+       status VARCHAR(20) DEFAULT 'TODO',
+       priority VARCHAR(20) DEFAULT 'MEDIUM',
+       due_date TIMESTAMP,
+       user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+       created_at TIMESTAMP DEFAULT NOW()
+     );
+     ```
+3. **Write 20 Practice Queries (`day-02-sql/queries.sql`):**
+   * **Queries 1–5 (`INSERT`):** Insert 3 users and 12 tasks assigned across those users with varied statuses and priorities.
+   * **Queries 6–12 (`SELECT`, `WHERE`, `ORDER BY`):** Fetch all tasks; filter by `status = 'TODO'`; filter by `priority = 'HIGH' AND user_id = 1`; search titles using `ILIKE '%api%'`; sort tasks by `due_date ASC`; limit results to top 5.
+   * **Queries 13–17 (`UPDATE`):** Change a task's status to `'IN_PROGRESS'`; escalate priority to `'HIGH'` for overdue tasks; reassign a task to another `user_id`.
+   * **Queries 18–20 (`DELETE`):** Delete a specific task by `id`; delete all `'DONE'` tasks for a specific user; verify cascading deletion by deleting a test user.
+
+---
+
+## Day 3: NestJS Core Architecture
+* **Topics Covered:** Project structure, modules, controllers, providers/services, dependency injection, Nest CLI.
+* **Hands-on Goal:** Build an in-memory CRUD API for a `"Tasks"` resource.
+
+### How to Integrate into TaskFlow
+1. **Understand the Concepts:**
+   * **Modules (`@Module`):** Group related features together (`TasksModule`).
+   * **Controllers (`@Controller('tasks')`):** Handle incoming HTTP requests, extract route params/bodies, and return HTTP responses.
+   * **Services (`@Injectable()`):** Hold business logic and data access. NestJS injects `TasksService` into `TasksController` automatically via the constructor (**Dependency Injection**).
+2. **Build the API (`backend/`):**
+   * Install Nest CLI (`npm i -g @nestjs/cli`) and scaffold the project: `nest new backend`.
+   * Generate the tasks module, controller, and service: `nest g resource tasks` (choose **REST API** and **Yes** for CRUD entry points).
+   * In `TasksService`, define an in-memory array `private tasks = []` and implement:
+     * `create(createTaskDto)` -> pushes a new task with an auto-incremented or UUID `id` and default status `'TODO'`.
+     * `findAll()` -> returns all tasks.
+     * `findOne(id)` -> finds task by `id` or throws `new NotFoundException('Task not found')`.
+     * `update(id, updateTaskDto)` -> merges updates into the existing task.
+     * `remove(id)` -> deletes the task from the array.
+   * Verify all 5 endpoints (`POST`, `GET`, `GET :id`, `PATCH :id`, `DELETE :id`) using **Postman**.
+
+---
+
+## Day 4: NestJS + PostgreSQL & Configuration
+* **Topics Covered:** ORM setup (TypeORM or Prisma), entities and repositories, connecting to Postgres, config module.
+* **Hands-on Goal:** Replace in-memory storage with Postgres CRUD.
+
+### How to Integrate into TaskFlow
+1. **Understand the Concepts:**
+   * **ConfigModule:** Loads environment variables from `.env` so database passwords never live in source code.
+   * **Entities & Repositories:** An Entity class maps directly to a PostgreSQL table; a Repository provides typed methods (`.find()`, `.save()`, `.delete()`) to query that table without writing raw SQL strings for basic CRUD.
+2. **Connect PostgreSQL (`backend/`):**
+   * Install packages: `npm i @nestjs/config @nestjs/typeorm typeorm pg` (or `prisma @prisma/client`).
+   * Create `backend/.env`:
+     ```env
+     DB_HOST=localhost
+     DB_PORT=5432
+     DB_USER=postgres
+     DB_PASS=yourpassword
+     DB_NAME=taskflow_dev
+     ```
+   * Import `ConfigModule.forRoot({ isGlobal: true })` and `TypeOrmModule.forRootAsync(...)` inside `AppModule`.
+   * Convert `src/tasks/entities/task.entity.ts` into a `@Entity('tasks')` class with `@PrimaryGeneratedColumn('uuid')`, `@Column()`, and `@CreateDateColumn()`.
+   * Inject `@InjectRepository(Task) private tasksRepo: Repository<Task>` into `TasksService` and replace all Day 3 array methods with async database repository calls.
+
+---
+
+## Day 5: Relations, Validation & Pagination
+* **Topics Covered:** One-to-many and many-to-many relations, migrations, DTOs, `class-validator`, pipes, pagination and filtering.
+* **Hands-on Goal:** Add `User -> Tasks` relation, input validation, and pagination.
+
+### How to Integrate into TaskFlow
+1. **Understand the Concepts:**
+   * **One-to-Many Relation:** One `User` owns many `Tasks` (`@OneToMany`), while each `Task` belongs to one `User` (`@ManyToOne`).
+   * **DTOs & ValidationPipe:** Data Transfer Objects (`CreateTaskDto`) decorated with `class-validator` rules (`@IsString()`, `@IsEnum()`) ensure bad client payloads automatically return `400 Bad Request` before hitting your service.
+   * **Migrations:** Generate version-controlled SQL migration files instead of letting the ORM alter production tables automatically.
+2. **Upgrade `Users` & `Tasks` (`backend/`):**
+   * Install validation libraries: `npm i class-validator class-transformer`.
+   * Enable global validation in `src/main.ts`:
+     `app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));`
+   * Generate `UsersModule` (`nest g resource users`) and create `User` entity with `@OneToMany(() => Task, (task) => task.user)`. Add `@ManyToOne(() => User, (user) => user.tasks)` on `Task`.
+   * Generate and run your first database migration (`npm run migration:generate` & `npm run migration:run`).
+   * Add validation decorators to `CreateTaskDto` and `UpdateTaskDto`.
+   * Create `FilterTasksDto` supporting `@IsOptional() status`, `priority`, `search`, `page = 1`, and `limit = 10`. Update `TasksService.findAll(filterDto)` to apply `WHERE` filters and `skip`/`take` pagination, returning `{ data, total, page, lastPage }`.
+
+---
+
+## Day 6: Authentication & Role-Based Access Control (RBAC)
+* **Topics Covered:** Password hashing (`bcrypt`), JWT, Passport, guards, role-based access control, refresh token concept.
+* **Hands-on Goal:** Signup, login, and protected routes with `Admin`/`User` roles.
+
+### How to Integrate into TaskFlow
+1. **Understand the Concepts:**
+   * **Bcrypt Hashing:** Never store plain-text passwords. Hash passwords with `bcrypt.hash(password, 10)` on signup and verify with `bcrypt.compare()` on login.
+
+• JWT & Guards: On login, issue a signed access_token (short-lived) and explain/implement the refresh_token rotation flow. JwtAuthGuard validates the Bearer <token> header; RolesGuard checks user.role.
+2. Secure TaskFlow (backend/src/auth/):
+	• Install packages: npm i @nestjs/jwt @nestjs/passport passport passport-jwt bcrypt and npm i -D @types/passport-jwt @types/bcrypt.
+	• Add passwordHash (excluded from default SELECT queries) and role ('USER' | 'ADMIN') to the User entity.
+	• Build AuthModule with POST /auth/signup and POST /auth/login.
+	• Implement JwtStrategy and JwtAuthGuard, plus a custom @Roles('ADMIN') decorator and RolesGuard.
+	• Apply @UseGuards(JwtAuthGuard) to TasksController:
+		• When creating a task, automatically attach userId: req.user.id.
+		• When listing/updating/deleting tasks, allow USER role to access only their own tasks, while ADMIN role can view and manage all users' tasks.
+
+Day 7: Advanced PostgreSQL & NestJS Lifecycle
+
+• Topics Covered: SQL joins, indexes, transactions, EXPLAIN, N+1 problem, Nest middleware, interceptors, exception filters, logging.
+• Hands-on Goal: Write a transaction-based feature and one optimized report query with an index.
+
+How to Integrate into TaskFlow
+
+1. Understand the Concepts:
+	• N+1 Problem & Joins: Fetching 50 tasks and running 50 separate queries to fetch each task's user kills performance. Use relations: ['user'] or leftJoinAndSelect to fetch everything in 1 query.
+	• Transactions: Wrap multi-step database mutations in a single transaction so if step 2 fails, step 1 rolls back automatically.
+	• NestJS Request Pipeline: Middleware -> Guards -> Interceptors (before) -> Pipe -> Controller/Service -> Interceptors (after) -> Exception Filter.
+2. Implement Advanced Features (backend/):
+	• Transaction Feature (POST /users/:id/offboard — Admin only): Using TypeORM's DataSource.transaction() (or QueryRunner), atomically: (1) reassign all TODO and IN_PROGRESS tasks of the departing user to an Admin, (2) delete their DONE tasks, and (3) mark the user account inactive.
+	• Index & Optimized Report (GET /tasks/report): Add @Index(['userId', 'status']) on the Task entity. Write a QueryBuilder aggregation returning task counts grouped by status and priority. Run EXPLAIN ANALYZE in psql to confirm PostgreSQL uses your index.
+	• Middleware, Interceptor & Filter (src/common/):
+		• Add a LoggingInterceptor that logs HTTP method, route, and execution time in milliseconds.
+		• Add a global HttpExceptionFilter so every error returns a standardized JSON structure: { statusCode, timestamp, path, message }.
+
+Day 8: MongoDB & Audit Logging
+
+• Topics Covered: Documents vs. tables, CRUD, aggregation basics, Mongoose in Nest, schema design (embedding vs. referencing), when to choose Mongo over Postgres.
+• Hands-on Goal: Build a "Notifications" or "Activity Log" module on MongoDB alongside the Postgres modules.
+
+How to Integrate into TaskFlow
+
+1. Understand the Concepts:
+	• Why Both Databases? PostgreSQL enforces strict schemas and foreign keys for core business entities (Users, Tasks). MongoDB stores flexible, high-volume JSON documents (ActivityLogs) where each event type (TASK_CREATED, STATUS_CHANGED, USER_OFFBOARDED) can carry different metadata fields without requiring SQL schema migrations.
+2. Add MongoDB Audit Logs (backend/src/activity/):
+	• Install Mongoose integration: npm i @nestjs/mongoose mongoose.
+	• Add MONGO_URI=mongodb://localhost:27017/taskflow_logs to .env and register MongooseModule.forRootAsync(...) in AppModule.
+	• Create ActivityLog Mongoose schema (actorId, action, entityId, metadata: Record<string, any>, createdAt).
+	• Inject ActivityService into TasksService:
+		• Whenever a task is created, updated, or deleted in PostgreSQL, call activityService.log(...) to write an audit document into MongoDB.
+	• Expose GET /activity (with pagination and a MongoDB $group aggregation summary of actions per day).
+
+Day 9: Quality, Testing & Docker Delivery
+
+• Topics Covered: Swagger/OpenAPI docs, unit and e2e tests with Jest, Docker and docker-compose (Nest + Postgres + Mongo), error handling, env best practices.
+• Hands-on Goal: Add tests for auth and tasks services, document the API, and containerize the app.
+
+How to Integrate into TaskFlow
+
+1. Swagger API Documentation (backend/src/main.ts):
+	• Install @nestjs/swagger and configure SwaggerModule.setup('api/docs', app, document).
+	• Add @ApiBearerAuth() and @ApiTags('tasks') / @ApiTags('auth') decorators so anyone can test authenticated endpoints directly in the browser.
+2. Automated Jest Testing (backend/src/**/*.spec.ts):
+	• Write unit tests in tasks.service.spec.ts and auth.service.spec.ts mocking repositories (useValue: { findOne: jest.fn(), save: jest.fn() }) to verify task ownership checks, password hashing, and NotFoundException handling.
+	• Add an E2E test in test/auth-tasks.e2e-spec.ts using supertest to test signup -> login -> create task.
+3. Containerization (backend/Dockerfile & docker-compose.yml):
+	• Write a multi-stage Dockerfile for the NestJS app.
+	• Create docker-compose.yml orchestrating 3 services on one bridge network:
+		• api (NestJS on port 3000, depends_on: [postgres, mongo])
+		• postgres (postgres:16-alpine with persistent volume)
+		• mongo (mongo:7 with persistent volume)
+	• Day 9 Milestone Checkpoint: Run docker compose up --build and demo the complete backend (Swagger UI, Auth, Postgres CRUD, Transactions, and MongoDB Activity Logs).
+
+PHASE 2: FRONTEND ENGINEERING (DAYS 10–14)
+
+
+Day 10: React Fundamentals & Component Architecture
+
+• Topics Covered: Vite setup, components, JSX, props, state, conditional rendering, lists and keys, folder structure.
+• Hands-on Goal: Build a static task-board UI with reusable components.
+
+How to Integrate into TaskFlow
+
+1. Initialize Vite App (frontend-react/):
+	• Run npm create vite@latest frontend-react -- --template react-ts and install Tailwind CSS.
+	• Organize folders into src/components/, src/pages/, src/types/, and src/data/.
+2. Build Reusable TaskBoard Components:
+	• Define Task TypeScript interface matching your NestJS response shape.
+	• Create src/data/mockTasks.ts with 8 sample tasks across 'TODO', 'IN_PROGRESS', and 'DONE'.
+	• Build modular components:
+		• PriorityBadge.tsx (conditionally styles LOW, MEDIUM, HIGH).
+		• TaskCard.tsx (receives a task prop and renders title, description, priority badge, and due date).
+		• TaskBoard.tsx (renders 3 status columns using .filter() and .map() with unique key={task.id} props, plus an empty-state message when a column has zero tasks).
+	• Add local useState search input and priority dropdown to filter the static board interactively.
+
+Day 11: Hooks, Forms & API Authentication
+
+• Topics Covered: useState, useEffect, useRef, custom hooks, controlled forms, form validation (React Hook Form + Zod), Axios/fetch.
+• Hands-on Goal: Build login and signup forms connected to the Nest API.
+
+How to Integrate into TaskFlow
+
+1. Install Libraries (frontend-react/):
+	• npm i react-hook-form zod @hookform/resolvers axios
+	• Enable CORS in your NestJS backend/src/main.ts (app.enableCors({ origin: 'http://localhost:5173' })).
+2. Configure Axios & Custom Auth Hook:
+	• Create src/api/axiosClient.ts with baseURL: import.meta.env.VITE_API_URL and an interceptor that automatically injects Authorization: Bearer <token> from storage.
+	• Create src/hooks/useAuth.ts managing login, signup, logout, and current user state.
+3. Build Validated Auth Pages:
+	• Define Zod schemas (loginSchema, signupSchema requiring valid email and min 8-char password).
+	• Build LoginPage.tsx and SignupPage.tsx using useForm({ resolver: zodResolver(...) }), displaying field-level validation errors, loading spinners during submission, and API error alerts on invalid credentials.
+
+Day 12: Client State, Routing & TanStack Query
+
+• Topics Covered: React Router, Context API, TanStack Query (caching, loading and error states), protected routes, token handling.
+• Hands-on Goal: Build a dashboard with task CRUD, filtering, and pagination using the real API.
+
+How to Integrate into TaskFlow
+
+1. Install Libraries (frontend-react/):
+	• npm i react-router-dom @tanstack/react-query
+2. Set Up Auth Context & Protected Routes:
+	• Wrap the app in AuthProvider (Context API) and QueryClientProvider.
+	• Create <ProtectedRoute> using React Router's <Navigate to="/login" replace /> if no valid token is present.
+3. Connect Real Task CRUD via TanStack Query:
+	• Replace Day 10's mock data with useQuery({ queryKey: ['tasks', filters, page], queryFn: () => fetchTasks(filters, page) }).
+	• Wire up filter controls (status, priority, search) and Previous / Next pagination buttons to query parameters on your NestJS GET /tasks endpoint.
+	• Implement useMutation for Create Task, Update Status, and Delete Task, calling queryClient.invalidateQueries({ queryKey: ['tasks'] }) on success so the UI updates automatically without manual state syncing.
+
+Day 13: Next.js Essentials (App Router)
+
+• Topics Covered: App Router, layouts, server vs. client components, file-based routing, dynamic routes, SSR/SSG/ISR concepts, metadata and SEO.
+• Hands-on Goal: Rebuild the task list and a task details page in Next.js.
+
+How to Integrate into TaskFlow
+
+1. Initialize Next.js App (frontend-nextjs/):
+	• Run npx create-next-app@latest frontend-nextjs --typescript --tailwind --app.
+2. Understand Server vs. Client Components:
+	• Server Components (default): Run exclusively on the server—ideal for fetching data from your NestJS API without exposing internal logic or shipping extra JS to the browser.
+	• Client Components ('use client'): Used only when you need interactivity (onClick, useState, forms).
+3. Build File-Based & Dynamic Routes:
+	• src/app/layout.tsx: Shared navigation shell (TaskFlow header, links to /tasks and /activity).
+	• src/app/tasks/page.tsx: Server Component fetching tasks (cache: 'no-store' for fresh SSR data) and rendering the task list alongside a loading.tsx skeleton UI.
+	• src/app/tasks/[id]/page.tsx: Dynamic route fetching GET /tasks/:id and related MongoDB activity logs. Implement generateMetadata({ params }) so each task page dynamically sets <title>{task.title} | TaskFlow</title> for SEO.
+
+Day 14: Next.js in Practice (Cookies, Middleware & Deployment)
+
+• Topics Covered: Server-side data fetching, Server Actions or API routes, auth with cookies/middleware, next/image, environment config, deployment (Vercel).
+• Hands-on Goal: Build an authenticated Next.js app consuming the Nest backend, deployed to Vercel.
+
+How to Integrate into TaskFlow
+
+1. Secure HttpOnly Cookie Auth (src/app/api/auth/):
+	• Create Next.js Route Handlers POST /api/auth/login and POST /api/auth/logout.
+	• When a user submits the login form, Next.js forwards credentials to NestJS POST /auth/login, receives access_token, and stores it in an HttpOnly, Secure, SameSite=Lax cookie via cookies().set(...) (protecting the JWT from XSS).
+2. Edge Route Protection (src/middleware.ts):
+	• Write Next.js Middleware matching /tasks/:path* that checks request.cookies.get('access_token') and redirects unauthenticated visitors to /login before any page renders.
+3. Server Actions & next/image:
+	• Create src/app/tasks/actions.ts with 'use server' functions (createTaskAction, updateTaskStatusAction, deleteTaskAction) that read the cookie on the server, call NestJS with Authorization: Bearer <token>, and trigger revalidatePath('/tasks').
+	• Use next/image for user avatars and brand assets.
+4. Production Deployment (Vercel):
+	• Deploy your NestJS backend + Postgres + MongoDB to a cloud container host (e.g., Render, Railway, or Fly.io).
+	• Push frontend-nextjs/ to GitHub, import into Vercel, configure NEXT_PUBLIC_API_URL in Vercel Environment Variables, and deploy your live full-stack TaskFlow application.

@@ -1,0 +1,66 @@
+
+Project Folder Structure
+
+Create a new folder (or use your existing practice folder) with these 3 files:
+Show Code
+Download diagram SVG
+
+Your Task Requirements (Step-by-Step)
+
+
+Step 1: Build types.ts (The Data Blueprints)
+
+Create and export the following types:
+1. ExpenseCategory (Type Alias): Must only allow "Travel" | "Food" | "Software".
+2. ApprovalStatus (Type Alias): Must only allow "PENDING" | "APPROVED" | "REJECTED".
+3. ExpenseClaim (Interface):
+	• readonly claimId: string (cannot be modified once created)
+	• employeeName: string
+	• category: ExpenseCategory
+	• amount: number
+	• currency?: string (optional)
+	• status: ApprovalStatus
+
+Step 2: Build expenseService.ts (The Business Logic)
+
+1. Use import type to import ExpenseClaim from ./types.
+2. Create a fake database array const claimsDB: ExpenseClaim[] = [...] with at least 3 sample claims (e.g., IDs "CLM-101", "CLM-102", "CLM-103").
+3. Write and export async function getClaimById(id: string): Promise<ExpenseClaim | null>:
+	• Simulate a 500ms database delay using await new Promise((resolve) => setTimeout(resolve, 500)).
+	• Search claimsDB using .find((c) => c.claimId === id).
+	• Return the matching claim, or null if not found.
+4. Write and export function printClaimSummary(claim: ExpenseClaim): void:
+	• Use object destructuring inside the parameter list to unpack claimId, employeeName, category, amount, status, and set currency = "INR" as the default fallback.
+	• Print a clean multi-line summary using template literals (`...`).
+
+Step 3: Build index.ts (The Runner)
+
+1. Import getClaimById and printClaimSummary from ./expenseService.
+2. Create an async function runPortal(): Promise<void> wrapped in a try / catch (error: unknown) block:
+	• Fetch "CLM-101" using await getClaimById("CLM-101").
+	• Narrow the result (if (claim)): if found, call printClaimSummary(claim); otherwise print "Claim not found".
+	• Also test searching for an invalid ID like "CLM-999" to verify your null handling works.
+3. Run your code in the terminal using:bash
+npx tsx index.ts
+Use code with caution.
+
+Expected Terminal Output
+
+When your implementation works properly, your terminal should print:
+text
+Searching for CLM-101...
+[CLM-101] Employee: Diya | Category: Software
+Amount: INR 4500 | Status: APPROVED
+
+Searching for CLM-999...
+Claim CLM-999 not found in database.
+Use code with caution.
+
+Bonus Challenge (If You Want to Push Further)
+
+Add a third function in expenseService.ts:
+• async function approveClaim(id: string): Promise<ExpenseClaim>
+• If the claim ID doesn't exist, throw new Error("Claim ID does not exist") (which your catch (error: unknown) block in index.ts will catch and safely print using if (error instanceof Error)).
+• Try mutating claim.claimId = "NEW-ID" inside approveClaim just to verify TypeScript blocks you because of readonly!
+Try writing these 3 files on your own first! When you finish—or if you get stuck on any compiler error—paste your code here and I will review it just like a senior corporate tech lead doing a code review.
+Try without personalization

@@ -1,0 +1,326 @@
+# Types & Interface
+// Using interface (no '=' sign)
+interface EmployeeInterface {
+  id: number;
+  name: string;
+  department: string;
+}
+
+// Using type (uses '=' sign)
+type EmployeeType = {
+  id: number;
+  name: string;
+  department: string;
+};
+
+const emp1: EmployeeInterface = { id: 1, name: "Rohan", department: "IT" };
+const emp2: EmployeeType = { id: 2, name: "Neha", department: "HR" };
+---------------------------------------------------------------------------------------
+
+// --- INTERFACE: Uses 'extends' ---
+interface BaseEntity {
+  id: number;
+  createdAt: Date;
+}
+
+interface Manager extends BaseEntity {
+  teamSize: number;
+}
+
+// --- TYPE: Uses '&' (Intersection) ---
+type BaseType = {
+  id: number;
+  createdAt: Date;
+};
+
+type Lead = BaseType & {
+  projectCount: number;
+};
+----------------------------------------------------------------------
+
+// 1. Union Types (OR logic)
+type PaymentStatus = "PENDING" | "COMPLETED" | "FAILED";
+type UserId = string | number;
+
+// 2. Primitive Aliases
+type EmailAddress = string;
+
+// 3. Tuples (Fixed-length arrays)
+type Coordinates = [number, number];
+
+const status: PaymentStatus = "COMPLETED";
+const officeLocation: Coordinates = [30.9010, 75.8573];
+
+-------------------------------------------------------------------------
+If you declare an interface twice with the same name, TypeScript automatically 
+merges them. type throws a duplicate identifier error.
+
+interface AppConfig {
+  appName: string;
+}
+
+interface AppConfig {
+  version: number;
+}
+
+// Merged automatically! Both properties are required.
+const config: AppConfig = {
+  appName: "CorporatePortal",
+  version: 2.0
+};
+--------------------------------------------------------------------
+
+interface  -extends, interface can given same name and ts merges them.
+type  - use & for intersection 
+
+
+# Special Types (any, unknown, void, never)
+
+Type	Easy Definition	                        Corporate Usage
+any	Disables all type checking.	            Avoid. Only used temporarily when migrating old JS files.
+unknown	Safer version of any.              You must check the type before using it.	Used for external API responses or try/catch errors.
+void	Means a function returns nothing.	Used for logging functions or event handlers.
+never	Means a function never finishes (
+    e.g., always throws an error).	        Used in error-throwing utilities and exhaustive checks.
+------------------------------------------------------------------
+
+function : arrow , funciton 
+// Function Type Alias: defines the exact signature of a callback
+type LoggerCallback = (level: "INFO" | "ERROR", message: string) => void;
+
+const auditLogger: LoggerCallback = (level, message) => {
+  console.log(`[${new Date().toISOString()}] [${level}]: ${message}`);
+};
+
+auditLogger("INFO", "User session started");
+-------------------------------------------------------------------------
+
+#async & await function
+
+interface Employee {
+  id: number;
+  name: string;
+  role: string;
+}
+
+// Simulating a corporate database call
+async function fetchEmployeeById(id: number): Promise<Employee | null> {
+  // Simulate network/DB delay
+  await new Promise((resolve) => setTimeout(resolve, 500));
+
+  if (id === 101) {
+    return { id: 101, name: "Rohan Mehta", role: "Backend Developer" };
+  }
+  return null;
+}
+
+// Consuming the async function safely
+async function runApp(): Promise<void> {
+  const emp = await fetchEmployeeById(101);
+
+  if (emp) {
+    // TypeScript knows 'emp' is Employee here (not null!)
+    console.log(`Found: ${emp.name} (${emp.role})`);
+  } else {
+    console.log("Employee not found.");
+  }
+}
+
+runApp();
+
+# errors:
+ return{`EMployee id: ${id} \nName:Diya\n dept: Tech`};
+                   wrong bcz return value only gives key vlaue pair
+ ----------------------------------------------------------------------
+
+ implementaiton 
+ To connect an HTML webpage to your TypeScript code, the browser takes the user's input (HTMLInputElement), converts it to a number, passes it to your fetchRealEmployee function, and displays the result back on the page.
+Since browsers only understand .js files (not .ts), you write your code in app.ts and compile it to app.js using npx tsc.
+
+Step 1: Create index.html
+
+Create a file named index.html in your project folder. Notice how it loads app.js (the compiled output of app.ts).
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Employee Lookup</title>
+</head>
+<body>
+  <h2>Corporate Employee Search</h2>
+
+  <!-- User Input -->
+  <input type="number" id="empIdInput" placeholder="Enter ID (1 - 10)" />
+  <button id="searchBtn">Find Employee</button>
+
+  <!-- Result Display -->
+  <pre id="resultBox">Enter an ID and click Search...</pre>
+
+  <!-- Load the compiled JavaScript file -->
+  <script src="app.js"></script>
+</body>
+</html>
+Use code with caution.
+
+Step 2: Create app.ts (DOM Typing + Real API Fetch)
+
+In frontend TypeScript, you use Type Assertions (as HTMLInputElement) so TypeScript knows the HTML element has properties like .value and .textContent.
+typescript
+interface RealUser {
+  id: number;
+  name: string;
+  email: string;
+  company: {
+    name: string;
+  };
+}
+
+// 1. Grab HTML elements with exact DOM types
+const empIdInput = document.getElementById("empIdInput") as HTMLInputElement;
+const searchBtn = document.getElementById("searchBtn") as HTMLButtonElement;
+const resultBox = document.getElementById("resultBox") as HTMLPreElement;
+
+// 2. Your exact async API function
+async function fetchRealEmployee(id: number): Promise<RealUser | null> {
+  try {
+    const response = await fetch(`https://typicode.com{id}`);
+    if (!response.ok) return null;
+    return (await response.json()) as RealUser;
+  } catch {
+    return null;
+  }
+}
+
+// 3. Handle button click from the user
+searchBtn.addEventListener("click", async () => {
+  // HTML input values are ALWAYS strings, so convert to number
+  const id = Number(empIdInput.value);
+
+  if (!id || id <= 0) {
+    resultBox.textContent = "Please enter a valid positive number.";
+    return;
+  }
+
+  resultBox.textContent = "Searching database...";
+
+  const emp = await fetchRealEmployee(id);
+
+  if (emp) {
+    resultBox.textContent =
+      `Employee ID: ${emp.id}\n` +
+      `Name: ${emp.name}\n` +
+      `Email: ${emp.email}\n` +
+      `Company: ${emp.company.name}`;
+  } else {
+    resultBox.textContent = `No employee found with ID ${id}.`;
+  }
+});
+Use code with caution.
+
+Step 3: Compile app.ts to app.js and Open in Browser
+
+In your VS Code terminal, run:
+bash
+# Compiles app.ts -> app.js (target ES2017+ supports async/await cleanly)
+npx tsc app.ts --target es2020
+Use code with caution.
+Now double-click index.html (or right-click index.html in VS Code → Open with Live Server), type 3 into the input box, and click Find Employee!
+
+Key Frontend TypeScript Concepts You Just Used
+
+• as HTMLInputElement: Tells TypeScript this DOM element is an <input> box so .value is allowed without errors.
+• Number(empIdInput.value): Form inputs always return a string (even when type="number"), so converting it with Number() satisfies id: number.
+• npx tsc --watch: In corporate frontend development, you run npx tsc --watch so app.js updates automatically every time you save app.ts.
+Once you test this in your browser, let me know if you'd like to:
+• Connect this HTML form to your own Node.js/Express backend server instead of the public test API
+• Continue to Module 6: Unions, Literals & Type Narrowing in your TypeScript course
+Try without personalization
+-------------------------------------------------------------------------------------
+
+error:
+When you write const something: Interface<OtherInterface> = { ... }, you are declaring a plain object, not a function.
+
+1. Object Variable Syntax (What you wrote)
+
+Notice there are no parentheses () anywhere. It just stores data:
+typescript
+// VariableName : Blueprint<InnerBlueprint> = { data };
+const productResponse: ApiResponse<Product> = {
+  status: 200,
+  message: "Success",
+  data: { name: "Laptop", price: 50000 }
+};
+Use code with caution.
+
+2. Function Syntax (If you actually want a function)
+
+To make a function, you must use parentheses () for parameters and an arrow => (or the function keyword):
+typescript
+// Using an arrow function:
+const getProduct = (): ApiResponse<Product> => {
+  return {
+    status: 200,
+    message: "Success",
+    data: { name: "Laptop", price: 50000 }
+  };
+};
+
+// OR using a standard function:
+function getProduct(): ApiResponse<Product> {
+  return {
+    status: 200,
+    message: "Success",
+    data: { name: "Laptop", price: 50000 }
+  };
+}
+------------------------------------------------------------------------------------
+
+Destructuring (Unpacking Objects & Arrays)
+
+Destructuring lets you extract properties from an object or elements from an array directly into variables in a single clean line—instead of repeating employee.name, employee.dept, etc.
+
+                   
+
+---------------------------------------------------------------------------------------
+# Node.js process.argv Property
+Last Updated :
+8 Jan, 2025
+The process.argv in node is used to access and interact with the command-line arguments.
+ It is an array that contains the command line arguments and helps user to interact
+  node app using CLI.
+  -----------------------------------------------------------------------------------------
+
+*error*
+what is the difference between :   async function addTask(title: string, priority: Priority = 'MEDIUM') {
+  const tasks = await loadTasks();
+  const newTask: Task = {
+    id: tasks.length > 0 ? tasks[tasks.length - 1].id + 1 : 1,
+    title,
+    priority,
+    status: 'TODO',
+  };                                            and                                        async function addTasks(newTask: Tasks): Promise<void> {
+  const tasks = await loadTasks();
+
+  const taskToSave: Tasks = {
+    ...newTask,
+    taskPriority: newTask.taskPriority ?? "medium", // Defaults to "medium" if omitted
+  };
+
+
+
+  soln : 
+1. Individual Arguments vs. Object Parameter
+
+• Version 1 expects separate values in a strict order: addTask("Fix bug", "HIGH"). This works well for 1–2 parameters, especially when running quick CLI commands.
+• Version 2 expects one object matching your Tasks interface: addTasks({ emp_id: 1, ... }). This scales much better when you have 5+ fields because argument order doesn't matter.
+
+2. Building from Scratch vs. Spreading (...)
+
+• Version 1 manually maps each property into a new object because half of the data (id and status) doesn't exist until the function runs.
+• Version 2 uses { ...newTask } to copy every property from newTask in one line, then overrides taskPriority only if it was left undefined.
+
+3. Where Defaults Are Handled
+
+• Version 1 handles the default directly in the function signature (priority = 'MEDIUM').
+• Version 2 handles the default inside the function body using ?? (nullish coalescing), 
